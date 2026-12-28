@@ -38,29 +38,20 @@ const ONLY = arg('only', '')
   .filter(Boolean);
 const JSON_OUT = arg('json', '');
 
-// Extrait du document de démonstration « Bienvenue sur Plume ».
-const DOC = `# Bienvenue sur Plume
+// Document de travail fictif pour les cas « continuer », « suggérer » et « titre ».
+const DOC = `# Le phare de Kerlouan
 
-Bienvenue dans **Plume**, un éditeur collaboratif écrit en Rust.
+La marée descendait sur les rochers noirs quand Maël retrouva la lettre dans la boîte aux lettres du phare.
 
-## Ce qui rend Plume différent
+## Une découverte inattendue
 
-- **Curseurs en direct** : chaque personne a une couleur, un nom et une sélection visible.
-- **Mode suivre** : cliquez sur une personne pour suivre son curseur dans le texte.
-- **Hors-ligne d'abord** : vous continuez à écrire sans réseau. Tout se fusionne au retour.
-- **Historique nommé** : créez des versions, prévisualisez-les, restaurez en un clic (une sauvegarde de sécurité est prise avant).
-- **Rattrapage** : à l'ouverture, Plume résume ce qui a changé depuis votre dernière visite.
-- **Chat intégré au document** : les messages sont stockés dans le même document, donc hors-ligne aussi.
-- **Palette de commandes** : \`Cmd/Ctrl + K\` pour tout faire au clavier.
-- **Aperçu Markdown** : basculez avec \`Cmd/Ctrl + Maj + P\` (\`Ctrl + Maj + P\` sur Windows et Linux).
+L'enveloppe portait le cachet de la capitainerie, daté de dix ans plus tôt. À l'intérieur, une seule phrase : « Ne rallumez jamais la lanterne le soir du solstice. »
 
-## Conseils
+Maël relut la phrase trois fois. Dehors, le vent tournait et la porte de service claquait contre le mur. Il rangea la lettre dans la poche de sa veste et monta l'escalier en colimaçon, une main sur la rampe froide.
 
-1. Partagez le lien de la salle : les personnes qui l'ouvrent arrivent ici.
-2. Laissez la salle ouverte : chaque frappe part en delta binaire, compressé par le CRDT.
-3. Écrivez en Markdown : le sommaire se met à jour à droite.
+## Le carnet de bord
 
-> Le moteur est un CRDT \`yrs\` : les fusions ne perdent jamais de texte, même après une coupure.`;
+Dans la salle de veille, le carnet de bord du gardien précédent attendait encore, ouvert à la page du douze juin. La dernière ligne était raturée, mais on pouvait y lire : « La lumière est revenue toute seule. »`;
 
 const SHORT_LINE = 'je pense que le document et tres utile mais il manque des exemple';
 const LONG_LINE =

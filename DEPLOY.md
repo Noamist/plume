@@ -1,13 +1,43 @@
 # Déployer Plume
 
+Le code est sur GitHub : <https://github.com/Noamist/plume>.
+
 Plume est un serveur Rust (axum + yrs) avec WebSocket et un dossier de données
 persistant (`DATA_DIR`). Freebuff Sites (Cloudflare Workers) ne peut pas l’héberger :
 il ne lance ni serveur natif ni système de fichiers persistant. Il faut un hôte de
-conteneurs : Fly.io, Railway, Render, un VPS avec Docker, etc.
+conteneurs avec un disque persistant : Render, Railway, Koyeb, un VPS avec Docker, etc.
+
+## Docker ou hôte de conteneurs (recommandé)
+
+L’image (`Dockerfile`) construit le client et le serveur, puis écoute sur le port 8080
+avec les données dans `/data` :
+
+```sh
+docker build -t plume .
+docker run -p 8080:8080 -v plume_data:/data \
+  -e AI_ALLOWED_ENDPOINTS=off -e PLUME_UNLISTED_ROOMS=1 plume
+```
+
+Sur un hôte de conteneurs (Render, Railway, Koyeb…) : créez un service web depuis le
+dépôt GitHub `Noamist/plume`, construction par `Dockerfile`, disque persistant monté
+sur `/data`, sonde de santé `/api/health`. Variables pour un serveur public :
+
+| Variable | Valeur |
+| --- | --- |
+| `DATA_DIR` | `/data` |
+| `AI_ALLOWED_ENDPOINTS` | `off` (assistant coupé), ou l’adresse d’une IA en ligne (voir « IA en ligne ») |
+| `PLUME_UNLISTED_ROOMS` | `1` |
+
+N’ajoutez pas `AI_ALLOW_MODEL_LAUNCH=1` sur un serveur public : tout visiteur pourrait
+démarrer ou arrêter un modèle (CPU, RAM). Pour laisser l’assistant utiliser un modèle
+déjà lancé sur l’hôte, indiquez seulement l’adresse de ce modèle dans
+`AI_ALLOWED_ENDPOINTS`, sans `AI_ALLOW_MODEL_LAUNCH` (les visiteurs avec le lien
+peuvent alors l’utiliser).
 
 ## Fly.io, pas à pas
 
-Prérequis : un compte Fly.io (moyen de paiement demandé par Fly) et `flyctl`.
+Option parmi d’autres : prérequis, un compte Fly.io (moyen de paiement demandé par Fly)
+et `flyctl`.
 
 ```sh
 fly auth login
@@ -24,9 +54,6 @@ en local.
 Sans session interactive (CI, autre poste) : créez un jeton d’organisation
 (`fly tokens create org`, ou la page Tokens de l’organisation dans le tableau de
 bord Fly), définissez `FLY_API_TOKEN` et lancez les mêmes commandes.
-
-Sans Fly : `docker build -t plume .` puis
-`docker run -p 8080:8080 -v plume_data:/data -e AI_ALLOWED_ENDPOINTS= plume`.
 
 ## Variables d’environnement
 

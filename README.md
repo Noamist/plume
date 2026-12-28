@@ -23,6 +23,9 @@ Serveur en **Rust** (axum + CRDT [yrs](https://github.com/y-crdt/y-crdt)), clien
   complétion de fiche personnage, idée de scène, rédaction de chapitre et
   **Full IA** autonome (plan, rédaction, relecture, amélioration).
 
+Une nouvelle salle s'ouvre avec un document vide : le titre se met dans la barre du
+haut, le texte s'écrit directement dans l'éditeur.
+
 ![Atelier — personnages](docs/atelier-personnages.png)
 
 ![Atelier — structure](docs/atelier-structure.png)
@@ -64,17 +67,29 @@ et l’utilisation de l’IA locale ou en ligne.
 
 ## Tests
 
-```sh
-node tools/mock-llama.mjs --port 8180 &
-LLAMA_URL=http://127.0.0.1:8180 node tools/test-ai.mjs
-node tools/test-ai-allowlist.mjs
-node tools/test-ai-models.mjs
-```
+Les scripts se lancent contre des serveurs Plume locaux et des mocks ; chaque script
+décrit ses prérequis complets en tête de fichier.
+
+- `tools/test-ai.mjs` : serveur Plume en mode local (**sans**
+  `AI_ALLOWED_ENDPOINTS`) et un mock. Exemple minimal :
+
+  ```sh
+  node tools/mock-llama.mjs --port 8180 &
+  cargo run --release --manifest-path server/Cargo.toml &
+  node tools/test-ai.mjs --url http://127.0.0.1:3000 --mock http://127.0.0.1:8180
+  ```
+
+  Les options `--auth` et `--auth-key` testent une IA en ligne (mock à clé).
+- `tools/test-ai-allowlist.mjs` : un mock sur le port 8099 et quatre serveurs Plume
+  (ports 3000, 3002, 3003, 3004 : mode local, assistant coupé, assistant limité,
+  salles non listées). Commandes exactes en tête du fichier.
+- `tools/test-ai-models.mjs` : serveurs Plume sur les ports 3010 à 3014, un
+  `llama-server` et un fichier `.gguf`. Commandes et options en tête du fichier.
 
 ## Structure
 
 - `server/` — serveur Rust : salles, CRDT `yrs`, WebSocket, historique, proxy IA.
 - `web/` — client TypeScript : éditeur CodeMirror, atelier (`src/atelier.ts`),
   assistant IA (`src/ai.ts`, Full IA dans `src/main.ts`).
-- `tools/` — serveur IA factice et scripts de test.
+- `tools/` — serveur IA factice, tests et banc de mesure.
 - `Dockerfile`, `DEPLOY.md` — image et guide de déploiement.
