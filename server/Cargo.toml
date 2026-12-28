@@ -1,0 +1,25 @@
+[package]
+name = "plume-server"
+version = "1.0.0"
+edition = "2021"
+description = "Plume — collaborative real-time markdown editor engine (Rust + yrs CRDT)"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["fs", "trace", "compression-gzip"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+yrs = { version = "0.28", features = ["sync"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

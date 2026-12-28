@@ -1,0 +1,8 @@
+node_modules/
+dist/
+server/target/
+data/
+shots/
+*.log
+*.pid
+.DS_Store

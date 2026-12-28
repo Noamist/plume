@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e0f11" />
+    <meta name="description" content="Plume — éditeur de texte collaboratif temps réel, hors-ligne d'abord, moteur CRDT en Rust." />
+    <title>Plume — éditeur collaboratif</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2329'/%3E%3Cpath d='M12 23V9h6a4.5 4.5 0 0 1 0 9h-2.5v5z' fill='%23e8e9ec'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <aside class="sidebar" id="sidebar" aria-label="Navigation">
+        <div class="brand">
+          <span class="brand-mark">P</span>
+          <span class="brand-name">Plume</span>
+          <button class="icon-btn sidebar-close" id="sidebar-close" title="Fermer le menu" aria-label="Fermer le menu">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="side-search">
+          <input id="room-search" type="search" placeholder="Filtrer les salles…" autocomplete="off" aria-label="Filtrer les salles" />
+          <button class="btn primary block" id="new-room">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Nouvelle salle
+          </button>
+        </div>
+
+        <div class="rooms-wrap">
+          <div class="side-label">Salles <span id="rooms-count" class="muted"></span></div>
+          <div id="room-list" class="room-list"></div>
+        </div>
+
+        <nav class="side-tabs" id="side-tabs">
+          <button data-tab="chat" title="Discussion">Chat</button>
+          <button data-tab="history" title="Versions">Versions</button>
+          <button data-tab="ai" title="Assistant IA local (llama.cpp)">IA<i class="tab-dot off" id="ai-tab-dot"></i></button>
+          <button data-tab="outline" title="Sommaire">Sommaire</button>
+          <button data-tab="info" title="Informations">Infos</button>
+        </nav>
+        <div id="side-panel" class="side-panel"></div>
+
+        <div class="side-footer">
+          <span class="avatar" id="me-avatar">?</span>
+          <input id="name-input" maxlength="24" aria-label="Votre nom" spellcheck="false" />
+          <button class="icon-btn" id="settings-btn" title="Réglages" aria-label="Réglages">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="theme-btn" title="Thème clair / sombre" aria-label="Changer de thème">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <div class="scrim" id="scrim"></div>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="icon-btn only-mobile" id="menu-btn" aria-label="Ouvrir le menu">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <input id="title-input" class="title-input" maxlength="80" aria-label="Titre du document" spellcheck="false" />
+          <div class="presence" id="presence"></div>
+          <div class="top-actions">
+            <button class="role-pill" id="role-pill" title="Votre rôle sur ce document" hidden></button>
+            <span class="status-pill" id="status-pill"><i></i><span>Connexion…</span></span>
+            <button class="btn atelier-btn" id="atelier-btn" title="Atelier du roman : personnages, structure, univers (Ctrl + Maj + A)" aria-label="Atelier du roman">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+                <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5" />
+                <path d="M9 7.5h6M9 11h4" />
+              </svg>
+              <span>Atelier</span>
+            </button>
+            <button class="icon-btn" id="roman-btn" title="Style roman : texte en serif, plus confortable à lire" aria-label="Style roman" aria-pressed="false">
+              <span class="roman-aa" aria-hidden="true">Aa</span>
+            </button>
+            <button class="icon-btn" id="preview-btn" title="Aperçu Markdown (Ctrl + Maj + P)" aria-label="Aperçu Markdown">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M15 4v16" />
+              </svg>
+            </button>
+            <button class="icon-btn" id="focus-btn" title="Mode concentration (Ctrl + Maj + F)" aria-label="Mode concentration">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3" />
+              </svg>
+            </button>
+            <button class="icon-btn" id="palette-btn" title="Commandes (Ctrl + K)" aria-label="Palette de commandes">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 6a3 3 0 1 1 3 3h-3zM9 6a3 3 0 1 0-3 3h3zM15 18a3 3 0 1 0 3-3h-3zM9 18a3 3 0 1 1-3-3h3z" />
+              </svg>
+            </button>
+            <button class="btn" id="share-btn">Partager</button>
+          </div>
+        </header>
+
+        <div class="banner hidden" id="catchup"></div>
+
+        <div class="workspace" id="workspace">
+          <section class="editor-pane" aria-label="Éditeur">
+            <div id="editor"></div>
+          </section>
+          <section class="preview-pane" id="preview-pane" aria-label="Aperçu">
+            <article id="preview" class="markdown"></article>
+          </section>
+        </div>
+
+        <div id="ai-proposal" class="ai-proposal hidden" aria-live="polite"></div>
+
+        <section class="atelier-view" id="atelier-view" hidden aria-label="Atelier du roman"></section>
+
+        <footer class="statusbar">
+          <span id="stats"></span>
+          <span id="ai-hint" class="ai-hint" hidden></span>
+          <span id="follow-info"></span>
+          <span class="spacer"></span>
+          <button id="ai-status" class="ai-status" title="Assistant IA local" hidden></button>
+          <span id="room-id" class="muted"></span>
+        </footer>
+      </main>
+
+      <div id="palette" class="palette hidden" role="dialog" aria-label="Palette de commandes">
+        <div class="palette-card">
+          <input id="palette-input" type="text" placeholder="Tapez une commande…" autocomplete="off" spellcheck="false" />
+          <div id="palette-list" class="palette-list"></div>
+        </div>
+      </div>
+
+      <div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

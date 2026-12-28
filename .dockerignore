@@ -1,0 +1,8 @@
+.git
+data
+shots
+tools
+web/node_modules
+web/dist
+server/target
+*.log
